@@ -244,6 +244,7 @@ export default async function RecipesPage({
             trialEndsAt={access.trialEndsAt}
             months={bonusMonths}
             justClaimed={sp.bonus === "active"}
+            lockedCount={access.trialEndsAt ? 0 : recipes.filter((r) => r.isLocked).length}
           />
         </section>
       )}

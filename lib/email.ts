@@ -374,6 +374,31 @@ export async function sendTrialReminder(email: string, trialEnd: string): Promis
   });
 }
 
+/**
+ * 3+ days after getting the book, bonus still not claimed: one nudge.
+ * Sent once per person (the cron checks email_log for kind "bonus").
+ */
+export async function sendBonusReminder(email: string, months: 3 | 1, lockedCount: number): Promise<boolean> {
+  const site = getSiteUrl();
+  const period = months === 3 ? "3 месеца" : "1 месец";
+  const lines = [
+    "Здравей! Геша е 👋",
+    `Бонусът към книгата още те чака: ${period} нови рецепти безплатно.`,
+    lockedCount > 0
+      ? `Вече има ${lockedCount} нови рецепти, които още не виждаш, а всеки месец добавям по 3–4.`
+      : "Всеки месец добавям по 3–4 нови рецепти.",
+    "Взимаш го с едно натискане в сайта: днес плащаш 0 €. След безплатния период е 5,99 € на месец, но го спираш, когато поискаш, от „Профил“. Напомням ти 7 дни преди първото плащане.",
+  ];
+  const url = `${site}/recipes#bonus`;
+  return send({
+    to: email,
+    subject: `🎁 Не забравяй: ${period} нови рецепти безплатно`,
+    html: wrap(paras(lines) + `<p>${btn(url, "Вземи бонуса")}</p><p>Геша и Хоуми 🐾</p>`),
+    text: [...lines, url, "Геша и Хоуми 🐾"].join("\n\n"),
+    idempotencyKey: `bonus-${email}`,
+  });
+}
+
 /* ───────────── Онлайн коучинг ───────────── */
 
 const btn = (href: string, label: string) =>
