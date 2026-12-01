@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { sendNewRecipes, sendReviewRequest, sendTrialReminder } from "@/lib/email";
+import { sendBonusReminder, sendNewRecipes, sendReviewRequest, sendTrialReminder } from "@/lib/email";
+import { bonusMonthsFor } from "@/lib/launch";
 
 export const maxDuration = 300;
 
@@ -13,6 +14,7 @@ const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
  *  1) 7 days after a purchase: „Какво сготви?“ (for real testimonials).
  *  2) Mondays: last week's new recipes to people with an active bonus/subscription.
  *  3) 7 days before the free bonus months end: the 5,99 € reminder.
+ *  4) 3+ days with the book and the bonus not claimed: one nudge (once each).
  */
 export async function GET(request: Request) {
   const secret = process.env.CRON_SECRET?.trim();
@@ -81,5 +83,36 @@ export async function GET(request: Request) {
     await pause(600);
   }
 
-  return NextResponse.json({ ok: true, reviews, news, trials });
+  // 4) Book for 3+ days, bonus never claimed, not nudged yet. At most 30 a
+  // day (Resend's free plan sends 100/day), so older owners catch up over days.
+  let bonus = 0;
+  const { data: idle } = await admin
+    .from("subscribers")
+    .select("email, book_purchased_at")
+    .eq("purchased_book", true)
+    .eq("subscription_status", "inactive")
+    .lt("book_purchased_at", new Date(now - 3 * DAY).toISOString())
+    .order("book_purchased_at", { ascending: false })
+    .limit(200);
+  if (idle?.length) {
+    const { data: sent, error: logErr } = await admin.from("email_log").select("to_email").eq("kind", "bonus");
+    // Without the log we can't tell who already got it: send nothing.
+    if (logErr) return NextResponse.json({ ok: true, reviews, news, trials, bonus: "no email_log" });
+    const done = new Set((sent ?? []).map((r) => String(r.to_email).toLowerCase()));
+    // What each of them can't open yet: recipes added after they bought, or subscriber-only.
+    const { data: all } = await admin.from("recipes").select("created_at, is_locked");
+    for (const s of idle) {
+      const email = String(s.email).toLowerCase();
+      if (admins.has(email) || done.has(email)) continue;
+      if (bonus >= 30) break;
+      const bought = s.book_purchased_at ? new Date(String(s.book_purchased_at)).getTime() : 0;
+      const locked = (all ?? []).filter(
+        (r) => r.is_locked || (bought && r.created_at && new Date(String(r.created_at)).getTime() > bought)
+      ).length;
+      if (await sendBonusReminder(email, await bonusMonthsFor(email), locked)) bonus++;
+      await pause(600);
+    }
+  }
+
+  return NextResponse.json({ ok: true, reviews, news, trials, bonus });
 }

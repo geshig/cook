@@ -7728,3 +7728,47 @@ section.kupi {
 .promo-bar.plain.compact .promo-bar-name {
   background: var(--rust);
 }
+
+/* The unclaimed bonus: the first thing a book owner sees in the recipes */
+.bonus.bonus-claim {
+  margin: 4px 0 6px;
+  padding: 18px;
+  background: var(--olive-deep);
+  border: 0;
+  box-shadow: 0 10px 28px rgba(39, 49, 27, 0.18);
+}
+.bonus-claim .bonus-kicker {
+  color: var(--olive-light);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.bonus-claim .bonus-text b {
+  color: var(--on-deep);
+  font-size: 20px;
+  line-height: 1.25;
+}
+.bonus-claim .bonus-text span {
+  color: var(--on-deep-dim);
+  font-size: 14px;
+}
+.bonus-claim .bonus-text .bonus-locked {
+  color: var(--on-deep);
+  font-size: 15px;
+  font-weight: 600;
+}
+.bonus-claim .bonus-locked strong {
+  color: var(--olive-light);
+  font-size: 17px;
+}
+.bonus-claim .btn {
+  background: var(--cream, #f4efe1);
+  color: var(--olive-deep);
+  font-weight: 800;
+}
+@media (max-width: 600px) {
+  .bonus-claim .btn {
+    width: 100%;
+  }
+}
