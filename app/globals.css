@@ -7718,3 +7718,13 @@ section.kupi {
 .kupi-help p {
   margin: 4px 0 10px;
 }
+/* Promo without a name (after Black Friday): warm, not black */
+.promo-bar.plain:not(.compact) {
+  background: var(--rust);
+}
+.promo-bar.plain:not(.compact) .promo-bar-name {
+  color: var(--rust);
+}
+.promo-bar.plain.compact .promo-bar-name {
+  background: var(--rust);
+}
