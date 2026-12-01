@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { PROMO, REGULAR, promoDeadline } from "@/lib/price";
+import { PROMO, REGULAR, promoDeadline, promoName } from "@/lib/price";
 
 /**
  * Named promo strip ("ЧЕРЕН ПЕТЪК −50% · свършва след 08:12:33"): the
@@ -21,12 +21,11 @@ export function PromoBar({ compact = false }: { compact?: boolean }) {
   const s = Math.floor(left / 1000);
   const pad = (n: number) => String(n).padStart(2, "0");
   const time = `${pad(Math.floor(s / 3600))}:${pad(Math.floor((s % 3600) / 60))}:${pad(s % 60)}`;
+  const name = promoName();
   const off = Math.round((1 - PROMO.book / REGULAR.book) * 100);
   return (
-    <div className={"promo-bar" + (compact ? " compact" : "")}>
-      <b className="promo-bar-name">
-        🖤 {(PROMO.name || "Промоция").toUpperCase()} −{off}%
-      </b>
+    <div className={"promo-bar" + (compact ? " compact" : "") + (name ? "" : " plain")}>
+      <b className="promo-bar-name">{name ? `🖤 ${name.toUpperCase()} −${off}%` : `−${off}% ОТСТЪПКА`}</b>
       <span className="promo-bar-time">
         {compact ? "⏳ " : "свършва след ⏳ "}
         {time}

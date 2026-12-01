@@ -5,16 +5,25 @@
  */
 export const REGULAR = { book: 5000, forTwo: 7400, gift: 1999 } as const;
 
-export const PROMO: { book: number; forTwo: number; gift: number; until: string; name?: string } | null = {
+export const PROMO: { book: number; forTwo: number; gift: number; until: string; name?: string; nameUntil?: string } | null = {
   book: 2499,
   forTwo: 3999,
   gift: 1999,
   // Renews itself every day: the timer counts to 23:59 and resets at
   // midnight. The promo itself runs until this date (move it to stop).
   until: "2026-12-31T23:59:59+02:00",
-  // Shown in the black bar at the top of the landing page.
+  // Shown in the promo bar next to the buy button, until nameUntil; after
+  // that the bar just says "−50% отстъпка" (same price, same timer).
   name: "Черен петък",
+  nameUntil: "2026-12-01T23:59:59+02:00",
 };
+
+/** The promo's name right now ("Черен петък"), or null once nameUntil has passed. */
+export function promoName(now = Date.now()): string | null {
+  if (!PROMO?.name) return null;
+  if (PROMO.nameUntil && now > new Date(PROMO.nameUntil).getTime()) return null;
+  return PROMO.name;
+}
 
 /** What the timer counts to: the end of today in Sofia, or the promo end if sooner. */
 export function promoDeadline(now = Date.now()): number {
