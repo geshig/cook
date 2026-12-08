@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteHeader } from "@/components/SiteHeader";
-import { SELLER, LEGAL_UPDATED } from "@/lib/legal";
+import { SELLER, LEGAL_UPDATED, sellerLine } from "@/lib/legal";
 
 export const metadata: Metadata = { title: "Поверителност и бисквитки — Кухнята на Геша" };
 
@@ -16,7 +16,7 @@ export default function PrivacyPage() {
 
         <h2>1. Кой отговаря за данните ти</h2>
         <p>
-          Администратор на личните данни е {SELLER.name}, {SELLER.city}. За
+          Администратор на личните данни е {sellerLine()}. За
           всякакви въпроси за данните ти пиши на {SELLER.email}.
         </p>
 
