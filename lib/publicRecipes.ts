@@ -1,5 +1,6 @@
 import "server-only";
 import { unstable_cache } from "next/cache";
+import { isPublished } from "./published";
 import { createAdminClient } from "./supabase/admin";
 
 /** What anyone may see about a recipe: no ingredients, no steps. */
@@ -21,10 +22,10 @@ export const getPublicRecipes = unstable_cache(
   async (): Promise<PublicRecipe[]> => {
     const { data, error } = await createAdminClient()
       .from("recipes")
-      .select("id, title, photo_url, kcal, protein_g, recipe_tags ( tags ( name ) )")
+      .select("id, title, photo_url, kcal, protein_g, created_at, recipe_tags ( tags ( name ) )")
       .order("id", { ascending: true });
     if (error || !data) return [];
-    return data.map((r) => ({
+    return data.filter((r) => isPublished(r.created_at as string | null)).map((r) => ({
       id: r.id as number,
       title: r.title as string,
       photoUrl: (r.photo_url as string | null) ?? null,

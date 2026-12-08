@@ -1,4 +1,5 @@
 import "server-only";
+import { isPublished } from "./published";
 import { createAdminClient } from "./supabase/admin";
 import type { Access } from "./types";
 
@@ -51,6 +52,7 @@ export async function getNewRecipes(access: Access): Promise<Week[]> {
   const bought = access.bookPurchasedAt ? new Date(access.bookPurchasedAt).getTime() : null;
   const weeks = new Map<string, Week>();
   for (const r of data) {
+    if (!isPublished(r.created_at as string | null)) continue;
     const created = (r.created_at as string | null) ?? LAUNCH;
     const open =
       access.subscriptionActive ||

@@ -1,4 +1,5 @@
 import "server-only";
+import { isPublished } from "./published";
 import { createAdminClient } from "./supabase/admin";
 import type { Access } from "./types";
 import type { RecipeCard, Tag } from "./types";
@@ -64,7 +65,7 @@ export async function getRecipesForViewer(access: Access): Promise<RecipeCard[]>
 
   if (error) throw error;
 
-  return (data ?? []).map((r) => {
+  return (data ?? []).filter((r) => isPublished(r.created_at)).map((r) => {
     const open = canOpen(r, access);
     // For viewers the lock icon means "not unlocked for you".
     return { ...rowToCard(r, open), isLocked: !open };
@@ -97,10 +98,10 @@ export async function getRecipeTeaser(id: number): Promise<RecipeTeaser | null> 
   if (!Number.isInteger(id) || id <= 0) return null;
   const { data, error } = await createAdminClient()
     .from("recipes")
-    .select("id, title, photo_url, kcal, protein_g, carbs_g, fat_g, time_minutes")
+    .select("id, title, photo_url, kcal, protein_g, carbs_g, fat_g, time_minutes, created_at")
     .eq("id", id)
     .maybeSingle();
-  if (error || !data) return null;
+  if (error || !data || !isPublished(data.created_at)) return null;
   return {
     id: data.id,
     title: data.title,
@@ -265,6 +266,6 @@ export async function getIngredientsFor(
     .select("id, title, servings, ingredients, is_locked, created_at")
     .in("id", ids.slice(0, 60));
   return ((data ?? []) as unknown as RecipeRow[])
-    .filter((r) => canOpen(r, access))
+    .filter((r) => isPublished(r.created_at) && canOpen(r, access))
     .map((r) => ({ id: r.id, title: r.title, servings: r.servings, ingredients: r.ingredients }));
 }
