@@ -5,9 +5,9 @@ export const SELLER = {
   vat: "BG209036850",
   manager: "Георги Емилов Терзиев",
   /** Седалище и адрес на управление (от Търговския регистър). */
-  address: "",
+  address: "гр. Плевен, България",
   phone: "",
-  city: "гр. София, България",
+  city: "гр. Плевен, България",
   email: "hello@geshapov.com",
   site: "www.geshapov.com",
 };
