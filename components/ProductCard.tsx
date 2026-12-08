@@ -97,7 +97,7 @@ export function ProductCard({
           <b>
             <Price />
           </b>
-          <span>еднократно, с достъп завинаги</span>
+          <span>еднократно, с ДДС, с достъп завинаги</span>
         </div>
         <PromoBar />
         {bonusMonths === 3 && (

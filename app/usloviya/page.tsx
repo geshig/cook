@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteHeader } from "@/components/SiteHeader";
-import { SELLER, LEGAL_UPDATED } from "@/lib/legal";
+import { SELLER, LEGAL_UPDATED, sellerLine } from "@/lib/legal";
 
 export const metadata: Metadata = { title: "Условия за ползване — Кухнята на Геша" };
 
@@ -17,7 +17,9 @@ export default function TermsPage() {
         <h2>1. Кой продава</h2>
         <p>
           Сайтът {SELLER.site} („Кухнята на Геша“) и дигиталното съдържание в него се
-          предлагат от {SELLER.name}, {SELLER.city}. За връзка: {SELLER.email}.
+          предлагат от {sellerLine()}, с управител {SELLER.manager}. За връзка:{" "}
+          {SELLER.email}
+          {SELLER.phone && `, тел. ${SELLER.phone}`}. Цените на сайта са крайни, с включен ДДС.
         </p>
 
         <h2>2. Какво купуваш</h2>
