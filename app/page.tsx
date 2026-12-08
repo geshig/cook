@@ -4,7 +4,6 @@ import { prices } from "@/lib/price";
 import { StickyBuy } from "@/components/StickyBuy";
 import { ChatWidget } from "@/components/ChatWidget";
 import { ProductCard } from "@/components/ProductCard";
-import { Testimonials } from "@/components/Testimonials";
 import { getAccess } from "@/lib/access";
 import { getPublicRecipes, type PublicRecipe } from "@/lib/publicRecipes";
 import { IntroVideo } from "@/components/IntroVideo";
@@ -176,7 +175,6 @@ export default async function LandingPage() {
         </p>
       </section>
 
-      <Testimonials />
 
       <section id="faq" className="faq lp-faq">
         <h2>Въпроси</h2>
