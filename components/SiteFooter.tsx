@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { SELLER } from "@/lib/legal";
 import { Price } from "@/components/Price";
 import { CheckoutButton } from "@/components/CheckoutButton";
 import { CONTACT_EMAIL, SOCIALS } from "@/lib/site";
@@ -66,9 +65,7 @@ export function SiteFooter() {
       </div>
 
       <div className="footer-bottom">
-        <span>
-          © {new Date().getFullYear()} Кухнята на Геша · {SELLER.company} · ЕИК {SELLER.eik} · ДДС № {SELLER.vat}
-        </span>
+        <span>© {new Date().getFullYear()} Кухнята на Геша. Всички права запазени.</span>
         <span>
           <Link href="/usloviya">Условия за ползване</Link>
           <Link href="/poveritelnost">Поверителност</Link>
