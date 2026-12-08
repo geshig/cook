@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { sendBonusReminder, sendNewRecipes, sendReviewRequest, sendTrialReminder } from "@/lib/email";
 import { bonusMonthsFor } from "@/lib/launch";
+import { isPublished } from "@/lib/published";
 
 export const maxDuration = 300;
 
@@ -51,6 +52,7 @@ export async function GET(request: Request) {
       .from("recipes")
       .select("id, title, kcal, protein_g")
       .gte("created_at", new Date(now - 7 * DAY).toISOString())
+      .lte("created_at", new Date(now).toISOString())
       .order("created_at", { ascending: true });
     if (recent && recent.length) {
       const list = recent.map((r) => ({
@@ -107,7 +109,9 @@ export async function GET(request: Request) {
       if (bonus >= 30) break;
       const bought = s.book_purchased_at ? new Date(String(s.book_purchased_at)).getTime() : 0;
       const locked = (all ?? []).filter(
-        (r) => r.is_locked || (bought && r.created_at && new Date(String(r.created_at)).getTime() > bought)
+        (r) =>
+          isPublished(r.created_at as string | null, now) &&
+          (r.is_locked || (bought && r.created_at && new Date(String(r.created_at)).getTime() > bought))
       ).length;
       if (await sendBonusReminder(email, await bonusMonthsFor(email), locked)) bonus++;
       await pause(600);
