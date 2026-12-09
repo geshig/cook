@@ -8,7 +8,7 @@ import { getAccess } from "@/lib/access";
 import { getPublicRecipes, type PublicRecipe } from "@/lib/publicRecipes";
 import { IntroVideo } from "@/components/IntroVideo";
 import { getIntroVideo } from "@/lib/settings";
-import { getLaunchOffer, FIRST_BUYERS } from "@/lib/launch";
+import { getLaunchOffer } from "@/lib/launch";
 import { SiteHeader } from "@/components/SiteHeader";
 import { COMMUNITY, CONTACT_EMAIL, SOCIALS, getSiteUrl } from "@/lib/site";
 
@@ -140,7 +140,6 @@ export default async function LandingPage() {
 
       <ProductCard
         bonusMonths={first ? 3 : 1}
-        firstBuyers={FIRST_BUYERS}
         ownsBook={access.purchasedBook && !access.hadSubscription}
       />
 
@@ -214,7 +213,7 @@ export default async function LandingPage() {
       </div>
 
       {process.env.ANTHROPIC_API_KEY && <ChatWidget />}
-      <StickyBuy afterPx={700} note={first ? `+ 3 месеца нови рецепти за първите ${FIRST_BUYERS}` : "+ 1 месец нови рецепти безплатно"} />
+      <StickyBuy afterPx={700} note={first ? "+ 3 месеца нови рецепти безплатно" : "+ 1 месец нови рецепти безплатно"} />
     </>
   );
 }

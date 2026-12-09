@@ -12,11 +12,9 @@ import { PromoBar } from "@/components/PromoBar";
  */
 export function ProductCard({
   bonusMonths,
-  firstBuyers,
   ownsBook,
 }: {
   bonusMonths: 3 | 1;
-  firstBuyers: number;
   ownsBook: boolean;
 }) {
   // What each part would cost on its own, from real market prices (Oct 2026):
@@ -100,14 +98,6 @@ export function ProductCard({
           <span>еднократно, с достъп завинаги</span>
         </div>
         <PromoBar />
-        {bonusMonths === 3 && (
-          <div className="first100">
-            <p className="first100-head">
-              🎁 <b>Само за първите {firstBuyers} купили:</b>
-              <span className="first100-gift">+{"\u00a0"}3 месеца нови рецепти безплатно</span>
-            </p>
-          </div>
-        )}
 
         <CheckoutButton kind="book" className="btn pdp-btn" source="продукт">
           Купи книгата
