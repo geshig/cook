@@ -7832,3 +7832,45 @@ section.kupi {
 .pdp.xmas .pdp-two-head {
   color: #9b1f19;
 }
+
+/* ---------- Readability pass (phone, 35+ readers): bigger small print, darker greys ---------- */
+:root {
+  /* was #8a8576 (3.4:1 on the cream background); now ~4.9:1 */
+  --sage: #716c5d;
+}
+.pdp-value li small {
+  font-size: 14.5px;
+  line-height: 1.4;
+}
+.pdp-value-head {
+  font-size: 12.5px;
+}
+.sheet .meta > span {
+  font-size: 14px;
+}
+.macro span {
+  font-size: 12.5px;
+}
+.portions-hint {
+  font-size: 13.5px;
+  line-height: 1.4;
+}
+.sheet h4 {
+  font-size: 14.5px;
+  color: var(--text-dim);
+}
+.faq-item p {
+  font-size: 16px;
+  line-height: 1.6;
+}
+.footer-bottom {
+  font-size: 13.5px;
+}
+.footer-bottom a {
+  color: var(--text-dim);
+  display: inline-block;
+  padding: 6px 0;
+}
+.footer-pay li {
+  font-size: 12px;
+}
