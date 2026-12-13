@@ -5,24 +5,34 @@
  */
 export const REGULAR = { book: 5000, forTwo: 7400, gift: 1999 } as const;
 
-export const PROMO: { book: number; forTwo: number; gift: number; until: string; name?: string; nameUntil?: string } | null = {
+/** A named stretch of the promo: shown in the bar until `until`, then the next one. */
+export type PromoLabel = { name: string; until: string; emoji: string; theme?: "xmas" };
+
+export const PROMO: { book: number; forTwo: number; gift: number; until: string; names?: PromoLabel[] } | null = {
   book: 2499,
   forTwo: 3999,
   gift: 1999,
   // Renews itself every day: the timer counts to 23:59 and resets at
   // midnight. The promo itself runs until this date (move it to stop).
   until: "2026-12-31T23:59:59+02:00",
-  // Shown in the promo bar next to the buy button, until nameUntil; after
-  // that the bar just says "−50% отстъпка" (same price, same timer).
-  name: "Черен петък",
-  nameUntil: "2026-12-01T23:59:59+02:00",
+  // Names for the promo bar next to the buy button, in date order: each one
+  // is shown until its `until`. Between/after them the bar says "−50% отстъпка".
+  names: [
+    { name: "Черен петък", until: "2026-12-01T23:59:59+02:00", emoji: "🖤" },
+    { name: "Коледна промоция", until: "2026-12-26T23:59:59+02:00", emoji: "🎄", theme: "xmas" },
+    { name: "Новогодишна промоция", until: "2026-12-31T23:59:59+02:00", emoji: "🥂", theme: "xmas" },
+  ],
 };
 
-/** The promo's name right now ("Черен петък"), or null once nameUntil has passed. */
+/** The promo's label right now (name, emoji, theme), or null between/after the named stretches. */
+export function promoLabel(now = Date.now()): PromoLabel | null {
+  if (!PROMO?.names) return null;
+  return PROMO.names.find((n) => now <= new Date(n.until).getTime()) ?? null;
+}
+
+/** Just the name, for places that only need the text. */
 export function promoName(now = Date.now()): string | null {
-  if (!PROMO?.name) return null;
-  if (PROMO.nameUntil && now > new Date(PROMO.nameUntil).getTime()) return null;
-  return PROMO.name;
+  return promoLabel(now)?.name ?? null;
 }
 
 /** What the timer counts to: the end of today in Sofia, or the promo end if sooner. */
