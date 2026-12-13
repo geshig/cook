@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { CheckoutButton } from "@/components/CheckoutButton";
 import { OldPrice, Price } from "@/components/Price";
-import { REGULAR, eur, prices } from "@/lib/price";
+import { REGULAR, eur, prices, promoLabel } from "@/lib/price";
 import { PromoBar } from "@/components/PromoBar";
 
 /**
@@ -33,9 +33,11 @@ export function ProductCard({
     ["Затворена група във Facebook", "питаш и ти отговарям лично", null],
   ];
   const now = prices();
+  // Christmas/New Year: snow on the cover and the "for two" box becomes the gift idea.
+  const xmas = promoLabel()?.theme === "xmas";
   const total = value.reduce((sum, [, , p]) => sum + (p ?? 0), 0);
   return (
-    <section id="pricing" className="pdp">
+    <section id="pricing" className={"pdp" + (xmas ? " xmas" : "")}>
       <div className="pdp-media">
         <Image
           className="pdp-cover"
@@ -116,16 +118,18 @@ export function ProductCard({
         </ul>
 
         <div className="pdp-two">
-          <p className="pdp-two-head">👫 Готвите двама?</p>
+          <p className="pdp-two-head">{xmas ? "🎁 Подари я и на близък за празниците" : "👫 Готвите двама?"}</p>
           <p className="pdp-two-price">
             <s>{eur(REGULAR.book * 2)}</s> <b>{eur(now.forTwo)}</b> за двама
           </p>
           <p className="pdp-two-note">
-            −{Math.round((1 - now.forTwo / (REGULAR.book * 2)) * 100)}% отстъпка, по {eur(Math.round(now.forTwo / 2))} на човек. Всеки
-            влиза със своя имейл.
+            −{Math.round((1 - now.forTwo / (REGULAR.book * 2)) * 100)}% отстъпка, по {eur(Math.round(now.forTwo / 2))} на човек.{" "}
+            {xmas
+              ? "Една за теб и една за подарък: след плащането получаваш линк, който пращаш на близкия си."
+              : "Всеки влиза със своя имейл."}
           </p>
           <CheckoutButton kind="book" forTwo className="pdp-two-btn" source="за двама">
-            Купи за двама
+            {xmas ? "Купи за теб и за подарък" : "Купи за двама"}
           </CheckoutButton>
         </div>
 
