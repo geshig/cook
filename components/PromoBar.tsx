@@ -26,7 +26,9 @@ export function PromoBar({ compact = false }: { compact?: boolean }) {
   return (
     <div className={"promo-bar" + (compact ? " compact" : "") + (label ? (label.theme ? ` ${label.theme}` : "") : " plain")}>
       <b className="promo-bar-name">
-        {label ? `${label.emoji} ${label.name.toUpperCase()} −${off}%` : `−${off}% ОТСТЪПКА`}
+        {label
+          ? `${label.emoji} ${(compact ? label.name.split(" ")[0] : label.name).toUpperCase()} −${off}%`
+          : `−${off}% ОТСТЪПКА`}
       </b>
       <span className="promo-bar-time">
         {compact ? "⏳ " : "свършва след ⏳ "}

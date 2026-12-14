@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CheckoutButton } from "@/components/CheckoutButton";
 import { OldPrice, Price } from "@/components/Price";
 import { PromoBar } from "@/components/PromoBar";
@@ -13,6 +13,26 @@ import { promoActive } from "@/lib/price";
 export function StickyBuy({ afterPx, note }: { afterPx?: number; note?: string } = {}) {
   const [heroGone, setHeroGone] = useState(false);
   const [pricingOn, setPricingOn] = useState(false);
+  const bar = useRef<HTMLDivElement>(null);
+  const shown = heroGone && !pricingOn;
+
+  // Tell the page how tall the bar is (--sticky-h), so "Питай Хоуми" sits above it.
+  useEffect(() => {
+    const root = document.documentElement;
+    const el = bar.current;
+    if (!shown || !el) {
+      root.style.removeProperty("--sticky-h");
+      return;
+    }
+    const set = () => root.style.setProperty("--sticky-h", `${Math.ceil(el.getBoundingClientRect().height + 12)}px`);
+    set();
+    const ro = "ResizeObserver" in window ? new ResizeObserver(set) : null;
+    ro?.observe(el);
+    return () => {
+      ro?.disconnect();
+      root.style.removeProperty("--sticky-h");
+    };
+  }, [shown]);
 
   // Pages without a hero button (e.g. /menyuta): show after some scrolling.
   useEffect(() => {
@@ -48,9 +68,9 @@ export function StickyBuy({ afterPx, note }: { afterPx?: number; note?: string }
     };
   }, [afterPx]);
 
-  if (!heroGone || pricingOn) return null;
+  if (!shown) return null;
   return (
-    <div className="sticky-buy">
+    <div className="sticky-buy" ref={bar}>
       <div className="sticky-buy-text">
         <PromoBar compact />
         <b>

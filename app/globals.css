@@ -7874,3 +7874,33 @@ section.kupi {
 .footer-pay li {
   font-size: 12px;
 }
+
+/* ---------- QA fixes (phone) ---------- */
+/* "Питай Хоуми" sits above the sticky buy bar (its height comes from StickyBuy as --sticky-h) */
+.chat-fab {
+  bottom: calc(var(--sticky-h, 0px) + 16px + env(safe-area-inset-bottom, 0px));
+  transition: bottom 0.2s ease;
+}
+.promo-bar.compact .promo-bar-name {
+  white-space: nowrap;
+}
+/* Bigger tap areas: header, footer, guide links, menu presets */
+@media (max-width: 899px) {
+  .site-header nav a {
+    padding: 8px 0;
+  }
+}
+.footer-col a {
+  display: inline-block;
+  padding: 5px 0;
+}
+.guide-link {
+  display: inline-block;
+  padding: 8px 0;
+}
+button.tag {
+  min-height: 36px;
+}
+.cf-progress span {
+  font-size: 12.5px;
+}
